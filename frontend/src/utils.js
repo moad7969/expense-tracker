@@ -18,8 +18,47 @@ export function formatMoney(value) {
   }) + ' SAR';
 }
 
+// Local date as YYYY-MM-DD (toISOString would give the UTC date, which can be yesterday).
+function toDateString(date) {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 export function today() {
-  return new Date().toISOString().slice(0, 10);
+  return toDateString(new Date());
+}
+
+// Newest first, like the PHP API returns them.
+export function sortExpenses(expenses) {
+  return [...expenses].sort((a, b) => b.spent_on.localeCompare(a.spent_on) || b.id - a.id);
+}
+
+// "2026-12-07" -> "2026-12"
+export function monthOf(expense) {
+  return expense.spent_on.slice(0, 7);
+}
+
+export function monthLabel(month) {
+  const [year, m] = month.split('-').map(Number);
+  return new Date(year, m - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+}
+
+// The last `count` months ending with the current one, oldest first.
+export function lastMonths(count) {
+  const now = new Date();
+  return Array.from({ length: count }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - (count - 1 - i), 1);
+    return toDateString(d).slice(0, 7);
+  });
+}
+
+// Exports expenses as CSV text (opens in Excel).
+export function toCsv(expenses) {
+  const rows = expenses.map((e) =>
+    [e.spent_on, `"${e.title.replace(/"/g, '""')}"`, e.category, e.amount].join(',')
+  );
+  return ['Date,Title,Category,Amount', ...rows].join('\n');
 }
 
 export function totalOf(expenses) {

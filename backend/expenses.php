@@ -16,16 +16,23 @@ function clean_expense(array $data): array
     $title = trim($data['title'] ?? '');
     $amount = $data['amount'] ?? null;
     $category = $data['category'] ?? '';
-    $date = $data['spent_on'] ?? date('Y-m-d');
+    $date = $data['spent_on'] ?? '';
 
-    if ($title === '' || strlen($title) > 100) {
-        json_out(['error' => 'Title is required (max 100 characters).'], 400);
+    if (!in_array($category, CATEGORIES, true)) {
+        json_out(['error' => 'Invalid category.'], 400);
     }
     if (!is_numeric($amount) || $amount <= 0 || $amount > 10000000) {
         json_out(['error' => 'Amount must be a positive number.'], 400);
     }
-    if (!in_array($category, CATEGORIES, true)) {
-        json_out(['error' => 'Invalid category.'], 400);
+    // Quick add: no title means the category name is used, no date means today.
+    if ($title === '') {
+        $title = $category;
+    }
+    if (strlen($title) > 100) {
+        json_out(['error' => 'Title is too long (max 100 characters).'], 400);
+    }
+    if ($date === '') {
+        $date = date('Y-m-d');
     }
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
         json_out(['error' => 'Date must look like 2026-12-31.'], 400);

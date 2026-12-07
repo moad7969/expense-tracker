@@ -53,6 +53,34 @@ h2 {
   margin-right: 12px;
 }
 
+.nav {
+  display: flex;
+  gap: 6px;
+}
+
+.nav a {
+  padding: 7px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.nav a:hover {
+  background: #f3f4f6;
+}
+
+.nav a.active {
+  background: #eef2ff;
+  color: var(--primary);
+}
+
+.page-error {
+  max-width: 1100px;
+  margin: 16px auto 0;
+}
+
 .layout {
   display: grid;
   grid-template-columns: 380px 1fr;
@@ -325,4 +353,193 @@ select:focus {
   height: 100%;
   border-radius: 999px;
   transition: width 0.3s;
+}
+
+/* ---------- Quick add ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.chip {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.chip.active {
+  color: #fff;
+}
+
+.quick-row {
+  display: flex;
+  gap: 8px;
+}
+
+.flash {
+  margin: 10px 0 0;
+  color: #047857;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ---------- Reports page ---------- */
+
+.reports {
+  max-width: 1100px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.reports-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.reports-header h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.reports-tools {
+  display: flex;
+  gap: 8px;
+}
+
+.reports-tools select {
+  width: auto;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat .muted {
+  font-size: 0.8rem;
+}
+
+.stat strong {
+  font-size: 1.3rem;
+}
+
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.trend {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 180px;
+}
+
+.trend-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  color: var(--text);
+}
+
+.trend-bar {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 6px 6px 0 0;
+  background: #c7d2fe;
+}
+
+.trend-col.selected .trend-bar {
+  background: var(--primary);
+}
+
+.trend-value {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.trend-month {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.hint {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+}
+
+.top-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.top-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.top-list li:last-child {
+  border-bottom: none;
+}
+
+.top-title {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 800px) {
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+/* ---------- Small screens: let grid/flex children shrink instead of overflowing ---------- */
+
+.column,
+.row > div,
+.quick-row input {
+  min-width: 0;
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

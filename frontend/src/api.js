@@ -4,6 +4,8 @@
 // Demo mode (VITE_DEMO=true): the same functions work against localStorage, so the
 // site can run on GitHub Pages, which cannot run PHP.
 
+import { sortExpenses, today } from './utils.js';
+
 const DEMO = import.meta.env.VITE_DEMO === 'true';
 
 // ---------- Real API (PHP) ----------
@@ -55,6 +57,18 @@ async function hash(text) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// Same rules as backend/expenses.php: no title -> category name, no date -> today.
+function fillDefaults(expense) {
+  const amount = Number(expense.amount);
+  if (!(amount > 0)) throw new Error('Amount must be a positive number.');
+  return {
+    title: expense.title?.trim() || expense.category,
+    amount,
+    category: expense.category,
+    spent_on: expense.spent_on || today(),
+  };
+}
+
 function currentUser() {
   return read('demo_session', 'null');
 }
@@ -90,20 +104,18 @@ const demoApi = {
   logout: async () => localStorage.removeItem('demo_session'),
   list: async () => {
     const user = requireUser();
-    return read('demo_expenses', '[]')
-      .filter((e) => e.user_id === user.id)
-      .sort((a, b) => b.spent_on.localeCompare(a.spent_on) || b.id - a.id);
+    return sortExpenses(read('demo_expenses', '[]').filter((e) => e.user_id === user.id));
   },
   add: async (expense) => {
     const user = requireUser();
-    const saved = { ...expense, amount: Number(expense.amount), id: Date.now(), user_id: user.id };
+    const saved = { ...fillDefaults(expense), id: Date.now(), user_id: user.id };
     write('demo_expenses', [...read('demo_expenses', '[]'), saved]);
     return saved;
   },
   update: async (id, expense) => {
     const user = requireUser();
     const all = read('demo_expenses', '[]');
-    const updated = { ...expense, amount: Number(expense.amount), id, user_id: user.id };
+    const updated = { ...fillDefaults(expense), id, user_id: user.id };
     write('demo_expenses', all.map((e) => (e.id === id && e.user_id === user.id ? updated : e)));
     return updated;
   },

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router';
 import { api } from './api.js';
 import Login from './components/Login.jsx';
-import Dashboard from './components/Dashboard.jsx';
+import Shell from './components/Shell.jsx';
 
 export default function App() {
   // undefined = still checking, null = logged out, object = logged in
@@ -21,16 +21,15 @@ export default function App() {
     return <p className="center-message">Loading...</p>;
   }
 
-  // HashRouter keeps the routes working on GitHub Pages (URLs look like /#/login).
+  // HashRouter keeps the routes working on GitHub Pages (URLs look like /#/reports).
   return (
     <HashRouter>
       <Routes>
         <Route path="/login" element={user ? <Navigate to="/" /> : <Login onLogin={setUser} />} />
         <Route
-          path="/"
-          element={user ? <Dashboard user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
+          path="/*"
+          element={user ? <Shell user={user} onLogout={handleLogout} /> : <Navigate to="/login" />}
         />
-        <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </HashRouter>
   );

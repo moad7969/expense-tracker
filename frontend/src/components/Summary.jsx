@@ -1,11 +1,11 @@
 import { CATEGORY_COLORS, formatMoney, totalOf, totalsByCategory } from '../utils.js';
 
-export default function Summary({ expenses }) {
+export default function Summary({ expenses, title = 'Summary' }) {
   const rows = totalsByCategory(expenses);
 
   return (
     <section className="card">
-      <h2>Summary</h2>
+      <h2>{title}</h2>
       <p className="total-label">Total spent</p>
       <p className="total">{formatMoney(totalOf(expenses))}</p>
 

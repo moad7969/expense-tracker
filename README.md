@@ -1,6 +1,15 @@
 # Expense Tracker
 
-A simple website that shows where your money goes. Log in, add each expense (what, how much, category), edit or delete wrong entries, and see the total plus a breakdown by category.
+A simple website that shows where your money goes. Log in, add each expense, edit or delete wrong entries, and see the total plus a breakdown by category.
+
+## Features
+
+- **Accounts:** sign up and log in, each user only sees their own expenses
+- **Quick add:** pick a category, type the price, done (no name, the date is today)
+- **Full add / edit / delete:** name, amount, category and date
+- **Expenses page:** all expenses with a category filter, plus the overall summary
+- **Reports page:** pick a month, see total, number of expenses, daily average, biggest expense, a 6-month trend chart, spending by category, and top 5 expenses
+- **Export:** download all expenses as a CSV file
 
 **Live demo:** https://moad7969.github.io/expense-tracker/ (demo mode: data is stored in your browser only, because GitHub Pages cannot run PHP)
 
