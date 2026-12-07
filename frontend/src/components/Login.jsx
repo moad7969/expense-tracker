@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api, isDemo } from '../api.js';
+import { api } from '../api.js';
 
 export default function Login({ onLogin }) {
   const [mode, setMode] = useState('login'); // 'login' or 'register'
@@ -30,12 +30,6 @@ export default function Login({ onLogin }) {
       <form className="card auth-card" onSubmit={handleSubmit}>
         <h1>💸 Expense Tracker</h1>
         <p className="muted">See where your money goes.</p>
-
-        {isDemo && (
-          <p className="notice">
-            Demo mode: your data is saved only in this browser. The full version uses a PHP backend.
-          </p>
-        )}
 
         <label htmlFor="username">Username</label>
         <input
