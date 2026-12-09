@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router';
-import { api } from './api.js';
+import { api, isDemo } from './api.js';
+import { startPresence } from './presence.js';
 import Landing from './components/Landing.jsx';
 import Shell from './components/Shell.jsx';
 
 const HEARTBEAT_SECONDS = 20;
 
-// Every open tab sends a small "I'm still here" ping, and gets back the live counters
-// (accounts created, active now). The server counts a visitor as active for 45 seconds.
+// Every open tab (welcome page or logged in) tells the server it is still here and gets the
+// live counters back (accounts created, active now). A visitor counts as active for 45 seconds.
 function useHeartbeat() {
   const [stats, setStats] = useState(null);
 
@@ -18,6 +19,13 @@ function useHeartbeat() {
       localStorage.setItem('visitor_id', visitorId);
     }
 
+    // Hosted demo: no PHP server, so count visitors through the shared presence channel.
+    if (isDemo) {
+      const accounts = () => JSON.parse(localStorage.getItem('demo_users') || '[]').length;
+      return startPresence(visitorId, (active) => setStats({ accounts: accounts(), active }));
+    }
+
+    // Full version: heartbeat to PHP (backend/stats.php), which counts everyone in SQLite.
     const beat = () => {
       if (document.visibilityState === 'visible') {
         api.ping(visitorId).then(setStats).catch(() => {});

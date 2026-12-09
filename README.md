@@ -74,6 +74,11 @@ Over-budget requests get HTTP 422 with an "Over budget" message. An edit that do
 
 Passwords are hashed with `password_hash`, all queries use prepared statements, and every expense query is limited to the logged-in user.
 
+## Live counters (Active now)
+
+- **Full version (PHP):** every open tab, on the welcome page or logged in, sends a heartbeat to `stats.php` every 20 seconds. The server stores it in SQLite and counts everyone seen in the last 45 seconds.
+- **Hosted demo:** there is no PHP server, so tabs announce a random id on a shared free public MQTT channel (`src/presence.js`) and count the ids they hear. No names or expenses are sent. "Accounts created" in the demo only counts accounts made in your own browser.
+
 ## Demo build
 
 `npm run build:demo` builds the version used on GitHub Pages. It uses the same React app, but `api.js` stores users and expenses in `localStorage` instead of calling PHP.
