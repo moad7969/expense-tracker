@@ -23,9 +23,19 @@ A simple website that shows where your money goes. Log in, add each expense, edi
 | React | `frontend/src/components/`: Login, Dashboard, form, list, summary (React Router for pages) |
 | PHP | `backend/`: login, sessions, and expense CRUD API (PDO + SQLite) |
 
+## Open the project in VS Code
+
+From a terminal:
+
+```bash
+git clone https://github.com/moad7969/expense-tracker.git   # only if you don't have it yet
+cd expense-tracker                                           # or: cd ~/Desktop/CPIT405-Expense-Tracker
+code .                                                       # on Mac without the "code" command: open -a "Visual Studio Code" .
+```
+
 ## Run it locally (full version with PHP)
 
-You need PHP 8 and Node.js.
+You need PHP 8 and Node.js. Use two terminals (VS Code: Terminal > New Terminal, then the **+** button).
 
 ```bash
 # Terminal 1: PHP API on port 8000
