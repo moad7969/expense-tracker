@@ -23,31 +23,29 @@ A simple website that shows where your money goes. Log in, add each expense, edi
 | React | `frontend/src/components/`: Login, Dashboard, form, list, summary (React Router for pages) |
 | PHP | `backend/`: login, sessions, and expense CRUD API (PDO + SQLite) |
 
-## Open the project in VS Code
+## How to run it
 
-From a terminal:
+You need PHP 8 and Node.js installed. Open the project folder in VS Code and use **two terminals** (Terminal > New Terminal, then the **+** button for the second one).
+
+**Terminal 1: start the PHP backend** (from the project folder)
 
 ```bash
-git clone https://github.com/moad7969/expense-tracker.git   # only if you don't have it yet
-cd expense-tracker                                           # or: cd ~/Desktop/CPIT405-Expense-Tracker
-code .                                                       # on Mac without the "code" command: open -a "Visual Studio Code" .
+php -S localhost:8000 -t backend
 ```
 
-## Run it locally (full version with PHP)
-
-You need PHP 8 and Node.js. Use two terminals (VS Code: Terminal > New Terminal, then the **+** button).
+**Terminal 2: start the React app**
 
 ```bash
-# Terminal 1: PHP API on port 8000
-php -S localhost:8000 -t backend
-
-# Terminal 2: React app on port 5173
 cd frontend
-npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The SQLite database file is created automatically in `backend/data/`.
+Then open **http://localhost:5173** in your browser.
+
+- First time only: run `npm install` inside `frontend` before `npm run dev`.
+- Keep both terminals open while using the app. Stop each one with `Ctrl+C`.
+- If PHP says "Address already in use", it is already running, so just do Terminal 2.
+- The SQLite database file is created automatically in `backend/data/`.
 
 ## API
 
