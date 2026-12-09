@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { api } from '../api.js';
 import { CATEGORIES, CATEGORY_COLORS, formatMoney } from '../utils.js';
 
 export default function ExpenseList({ expenses, onEdit, onDelete }) {
@@ -28,7 +29,19 @@ export default function ExpenseList({ expenses, onEdit, onDelete }) {
             <li key={e.id}>
               <span className="dot" style={{ background: CATEGORY_COLORS[e.category] }} />
               <div className="expense-info">
-                <strong>{e.title}</strong>
+                <strong>
+                  {e.title}
+                  {e.receipt_name && (
+                    <button
+                      className="icon-btn"
+                      title={`View receipt: ${e.receipt_name}`}
+                      aria-label={`View receipt for ${e.title}`}
+                      onClick={() => api.openReceipt(e.id)}
+                    >
+                      📎
+                    </button>
+                  )}
+                </strong>
                 <span className="muted">
                   {e.category} · {e.spent_on}
                 </span>

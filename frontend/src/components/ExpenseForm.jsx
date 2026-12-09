@@ -1,22 +1,44 @@
 import { useState } from 'react';
-import { CATEGORIES, today } from '../utils.js';
+import { api } from '../api.js';
+import { CATEGORIES, RECEIPT_ACCEPT, budgetStatus, checkReceipt, today } from '../utils.js';
+import BudgetHint from './BudgetHint.jsx';
 
 // Used for both adding and editing. Dashboard gives it a new `key` when the
 // expense being edited changes, so the fields reset automatically.
-export default function ExpenseForm({ editing, onSave, onCancel }) {
+export default function ExpenseForm({ editing, budgets, expenses, onSave, onCancel }) {
   const [title, setTitle] = useState(editing?.title ?? '');
   const [amount, setAmount] = useState(editing?.amount ?? '');
   const [category, setCategory] = useState(editing?.category ?? CATEGORIES[0]);
   const [spentOn, setSpentOn] = useState(editing?.spent_on ?? today());
 
+  // Receipt: a newly chosen file, or a request to remove the one already saved.
+  const [file, setFile] = useState(null);
+  const [fileError, setFileError] = useState('');
+  const [removeReceipt, setRemoveReceipt] = useState(false);
+  const [fileInputKey, setFileInputKey] = useState(0); // changing it clears the file input
+
+  function handleFileChange(e) {
+    const chosen = e.target.files[0] ?? null;
+    setFileError(chosen ? checkReceipt(chosen) : '');
+    setFile(chosen);
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
-    const ok = await onSave({ title, amount, category, spent_on: spentOn });
+    if (fileError) return;
+    const ok = await onSave(
+      { title, amount, category, spent_on: spentOn },
+      { file, remove: removeReceipt }
+    );
     if (ok && !editing) {
       setTitle('');
       setAmount('');
+      setFile(null);
+      setFileInputKey((k) => k + 1);
     }
   }
+
+  const hasSavedReceipt = editing?.receipt_name && !removeReceipt && !file;
 
   return (
     <form className="card" onSubmit={handleSubmit}>
@@ -63,6 +85,45 @@ export default function ExpenseForm({ editing, onSave, onCancel }) {
           <option key={c}>{c}</option>
         ))}
       </select>
+
+      <BudgetHint
+        status={budgetStatus(budgets, expenses, category, spentOn.slice(0, 7), editing?.id)}
+        category={category}
+        month={spentOn.slice(0, 7)}
+      />
+
+      <label htmlFor="receipt">Receipt (optional)</label>
+      {hasSavedReceipt && (
+        <p className="receipt-current">
+          📎 {editing.receipt_name}
+          <button type="button" className="link" onClick={() => api.openReceipt(editing.id)}>
+            View
+          </button>
+          <button type="button" className="link remove" onClick={() => setRemoveReceipt(true)}>
+            Remove
+          </button>
+        </p>
+      )}
+      {editing?.receipt_name && removeReceipt && !file && (
+        <p className="receipt-current">
+          The receipt will be removed when you save.
+          <button type="button" className="link" onClick={() => setRemoveReceipt(false)}>
+            Undo
+          </button>
+        </p>
+      )}
+      <input
+        id="receipt"
+        key={fileInputKey}
+        type="file"
+        accept={RECEIPT_ACCEPT}
+        onChange={handleFileChange}
+      />
+      <p className="muted hint">
+        {editing?.receipt_name ? 'Choosing a new file replaces the saved one. ' : ''}
+        JPG, PNG, WebP or PDF, up to 2 MB.
+      </p>
+      {fileError && <p className="error">{fileError}</p>}
 
       <div className="actions">
         <button className="btn primary">{editing ? 'Save changes' : 'Add expense'}</button>

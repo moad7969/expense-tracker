@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { CATEGORIES, CATEGORY_COLORS } from '../utils.js';
+import { CATEGORIES, CATEGORY_COLORS, budgetStatus, currentMonth } from '../utils.js';
+import BudgetHint from './BudgetHint.jsx';
 
 // Fastest way to log a bill: pick a category, type the price, done.
 // No name and no date: the backend uses the category as the name and today as the date.
-export default function QuickAdd({ onAdd }) {
+export default function QuickAdd({ onAdd, budgets, expenses }) {
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [amount, setAmount] = useState('');
   const [saved, setSaved] = useState('');
@@ -49,6 +50,8 @@ export default function QuickAdd({ onAdd }) {
         />
         <button className="btn primary">Add</button>
       </div>
+
+      <BudgetHint status={budgetStatus(budgets, expenses, category, currentMonth())} category={category} />
 
       {saved && <p className="flash">{saved}</p>}
     </form>

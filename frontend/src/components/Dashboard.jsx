@@ -5,12 +5,12 @@ import QuickAdd from './QuickAdd.jsx';
 import Summary from './Summary.jsx';
 
 // Page 1: add, edit and delete expenses, with the overall summary.
-export default function Dashboard({ expenses, onAdd, onUpdate, onDelete }) {
+export default function Dashboard({ expenses, budgets, onAdd, onUpdate, onDelete }) {
   const [editing, setEditing] = useState(null); // the expense being edited, or null
 
-  async function handleSave(data) {
-    if (!editing) return onAdd(data);
-    const ok = await onUpdate(editing.id, data);
+  async function handleSave(data, receipt) {
+    if (!editing) return onAdd(data, receipt);
+    const ok = await onUpdate(editing.id, data, receipt);
     if (ok) setEditing(null);
     return ok;
   }
@@ -24,10 +24,12 @@ export default function Dashboard({ expenses, onAdd, onUpdate, onDelete }) {
   return (
     <main className="layout">
       <div className="column">
-        <QuickAdd onAdd={onAdd} />
+        <QuickAdd onAdd={onAdd} budgets={budgets} expenses={expenses} />
         <ExpenseForm
           key={editing ? editing.id : 'new'}
           editing={editing}
+          budgets={budgets}
+          expenses={expenses}
           onSave={handleSave}
           onCancel={() => setEditing(null)}
         />

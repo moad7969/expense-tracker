@@ -80,3 +80,33 @@ export function totalsByCategory(expenses) {
     }))
     .sort((a, b) => b.total - a.total);
 }
+
+// Receipt uploads: same rules as backend/receipt.php.
+export const RECEIPT_ACCEPT = 'image/jpeg,image/png,image/webp,application/pdf';
+export const MAX_RECEIPT_BYTES = 2 * 1024 * 1024;
+
+// Returns an error message, or '' if the file is fine.
+export function checkReceipt(file) {
+  if (!RECEIPT_ACCEPT.split(',').includes(file.type)) return 'Only JPG, PNG, WebP or PDF files are allowed.';
+  if (file.size > MAX_RECEIPT_BYTES) return 'The receipt must be smaller than 2 MB.';
+  return '';
+}
+
+export function currentMonth() {
+  return today().slice(0, 7);
+}
+
+// How a category is doing against its monthly budget, or null when no budget is set.
+// `excludeId` leaves out the expense being edited.
+export function categorySpent(expenses, category, month, excludeId = null) {
+  return expenses
+    .filter((e) => e.category === category && monthOf(e) === month && e.id !== excludeId)
+    .reduce((sum, e) => sum + Number(e.amount), 0);
+}
+
+export function budgetStatus(budgets, expenses, category, month, excludeId = null) {
+  const limit = budgets[category];
+  if (limit === undefined) return null;
+  const spent = categorySpent(expenses, category, month, excludeId);
+  return { limit, spent, left: limit - spent, percent: Math.min(100, (spent / limit) * 100) };
+}

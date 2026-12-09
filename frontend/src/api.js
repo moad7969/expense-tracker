@@ -4,7 +4,7 @@
 // Demo mode (VITE_DEMO=true): the same functions work against localStorage, so the
 // site can run on GitHub Pages, which cannot run PHP.
 
-import { sortExpenses, today } from './utils.js';
+import { checkReceipt, sortExpenses, today } from './utils.js';
 
 const DEMO = import.meta.env.VITE_DEMO === 'true';
 
@@ -44,6 +44,23 @@ const phpApi = {
       (d) => d.expense
     ),
   remove: (id) => request(`expenses.php?id=${id}`, { method: 'DELETE' }),
+  getBudgets: () => request('budgets.php').then((d) => d.budgets),
+  // limit = null removes the budget
+  setBudget: (category, limit) =>
+    request('budgets.php', { method: 'PUT', body: JSON.stringify({ category, limit }) }).then((d) => d.budgets),
+  // Heartbeat: tells the server this visitor is still here, returns { accounts, active }.
+  ping: (visitorId) =>
+    request('stats.php', { method: 'POST', body: JSON.stringify({ visitor_id: visitorId }) }),
+  // Receipts are sent as a multipart form, so the browser sets the Content-Type itself.
+  uploadReceipt: (id, file) => {
+    const form = new FormData();
+    form.append('receipt', file);
+    return request(`receipt.php?id=${id}`, { method: 'POST', body: form, headers: {} }).then((d) => d.expense);
+  },
+  removeReceipt: (id) => request(`receipt.php?id=${id}`, { method: 'DELETE' }).then((d) => d.expense),
+  openReceipt: async (id) => {
+    window.open(`/api/receipt.php?id=${id}`, '_blank');
+  },
 };
 
 // ---------- Demo API (localStorage) ----------
@@ -69,6 +86,37 @@ function fillDefaults(expense) {
   };
 }
 
+// Same rule as enforce_budget() in backend/expenses.php.
+function enforceBudget(user, expense, old = null) {
+  const limit = read('demo_budgets', '{}')[user.id]?.[expense.category];
+  if (limit === undefined) return;
+  const month = expense.spent_on.slice(0, 7);
+  const spent = read('demo_expenses', '[]')
+    .filter(
+      (e) =>
+        e.user_id === user.id &&
+        e.category === expense.category &&
+        e.spent_on.slice(0, 7) === month &&
+        e.id !== old?.id
+    )
+    .reduce((sum, e) => sum + e.amount, 0);
+  const after = spent + expense.amount;
+  if (Number(after.toFixed(2)) <= Number(limit.toFixed(2))) return;
+  // An edit that does not increase the spending in the same month is still allowed.
+  if (
+    old &&
+    old.category === expense.category &&
+    old.spent_on.slice(0, 7) === month &&
+    expense.amount <= old.amount
+  ) {
+    return;
+  }
+  throw new Error(
+    `Over budget: your ${expense.category} limit for ${month} is ${limit.toFixed(2)} SAR. ` +
+      `You have spent ${spent.toFixed(2)}, so this would make ${after.toFixed(2)}.`
+  );
+}
+
 function currentUser() {
   return read('demo_session', 'null');
 }
@@ -77,6 +125,15 @@ function requireUser() {
   const user = currentUser();
   if (!user) throw new Error('Please log in first.');
   return user;
+}
+
+function setDemoReceiptName(user, id, name) {
+  const all = read('demo_expenses', '[]');
+  const expense = all.find((e) => e.id === id && e.user_id === user.id);
+  if (!expense) throw new Error('Expense not found.');
+  expense.receipt_name = name;
+  write('demo_expenses', all);
+  return expense;
 }
 
 const demoApi = {
@@ -108,20 +165,76 @@ const demoApi = {
   },
   add: async (expense) => {
     const user = requireUser();
-    const saved = { ...fillDefaults(expense), id: Date.now(), user_id: user.id };
+    const filled = fillDefaults(expense);
+    enforceBudget(user, filled);
+    const saved = { ...filled, id: Date.now(), user_id: user.id };
     write('demo_expenses', [...read('demo_expenses', '[]'), saved]);
     return saved;
   },
   update: async (id, expense) => {
     const user = requireUser();
     const all = read('demo_expenses', '[]');
-    const updated = { ...fillDefaults(expense), id, user_id: user.id };
+    const old = all.find((e) => e.id === id && e.user_id === user.id);
+    const filled = fillDefaults(expense);
+    enforceBudget(user, filled, old);
+    const updated = { ...filled, id, user_id: user.id, receipt_name: old?.receipt_name ?? null };
     write('demo_expenses', all.map((e) => (e.id === id && e.user_id === user.id ? updated : e)));
     return updated;
   },
   remove: async (id) => {
     const user = requireUser();
     write('demo_expenses', read('demo_expenses', '[]').filter((e) => !(e.id === id && e.user_id === user.id)));
+    const receipts = read('demo_receipts', '{}');
+    delete receipts[id];
+    write('demo_receipts', receipts);
+  },
+  getBudgets: async () => read('demo_budgets', '{}')[requireUser().id] ?? {},
+  setBudget: async (category, limit) => {
+    const user = requireUser();
+    const all = read('demo_budgets', '{}');
+    const mine = { ...(all[user.id] ?? {}) };
+    if (limit === null || limit === '') {
+      delete mine[category];
+    } else {
+      if (!(Number(limit) > 0)) throw new Error('The budget must be a positive number.');
+      mine[category] = Math.round(Number(limit) * 100) / 100;
+    }
+    write('demo_budgets', { ...all, [user.id]: mine });
+    return mine;
+  },
+  // No server in demo mode, so the counters only know about this browser.
+  ping: async () => ({ accounts: read('demo_users', '[]').length, active: 1 }),
+  // Demo receipts live in localStorage as data URLs, so they are limited to 1 MB here.
+  uploadReceipt: async (id, file) => {
+    const user = requireUser();
+    const problem = checkReceipt(file);
+    if (problem) throw new Error(problem);
+    if (file.size > 1024 * 1024) throw new Error('Demo mode stores receipts in the browser, so the limit is 1 MB.');
+    const data = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Could not read the file.'));
+      reader.readAsDataURL(file);
+    });
+    try {
+      write('demo_receipts', { ...read('demo_receipts', '{}'), [id]: { name: file.name, data } });
+    } catch {
+      throw new Error('The browser storage is full.');
+    }
+    return setDemoReceiptName(user, id, file.name);
+  },
+  removeReceipt: async (id) => {
+    const user = requireUser();
+    const receipts = read('demo_receipts', '{}');
+    delete receipts[id];
+    write('demo_receipts', receipts);
+    return setDemoReceiptName(user, id, null);
+  },
+  openReceipt: async (id) => {
+    const receipt = read('demo_receipts', '{}')[id];
+    if (!receipt) return;
+    const blob = await (await fetch(receipt.data)).blob();
+    window.open(URL.createObjectURL(blob), '_blank');
   },
 };
 
