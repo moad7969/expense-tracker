@@ -119,13 +119,13 @@ function enforceBudget(user, expense, old = null) {
 
 // Account for the course instructor so the hosted demo can be tried right away (see README).
 // Browser storage is per visitor, so it is created on first use. Same sample data as backend/db.php.
-const DOCTOR = { username: 'doctor', password: 'Doctor@405' };
+const DOCTOR = { username: 'user', password: 'user' };
 
 async function ensureDoctorAccount() {
   const users = read('demo_users', '[]');
   if (users.some((u) => u.username === DOCTOR.username)) return;
 
-  const id = 424242;
+  const id = 525252;
   write('demo_users', [...users, { id, username: DOCTOR.username, passwordHash: await hash(DOCTOR.password) }]);
 
   // [days ago, category, title, amount]

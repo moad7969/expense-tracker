@@ -8,8 +8,8 @@ header('Content-Type: application/json');
 const CATEGORIES = ['Food', 'Transport', 'Entertainment', 'Shopping', 'Bills', 'Other'];
 
 // Account for the course instructor so the project can be tried right away (see README).
-const DOCTOR_USERNAME = 'doctor';
-const DOCTOR_PASSWORD = 'Doctor@405';
+const DOCTOR_USERNAME = 'user';
+const DOCTOR_PASSWORD = 'user';
 
 // Receipts are saved outside the backend folder, so they can only be opened through receipt.php.
 const UPLOAD_DIR = __DIR__ . '/../uploads';

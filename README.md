@@ -8,8 +8,8 @@ Log in right away with:
 
 | | |
 |---|---|
-| Username | `doctor` |
-| Password | `Doctor@405` |
+| Username | `user` |
+| Password | `user` |
 
 The account has 16 sample expenses from the last two and a half months and monthly budgets for Food, Transport and Entertainment, so the Expenses, Budgets and Reports pages are already filled in. Anyone can also make their own account with Sign up.
 
