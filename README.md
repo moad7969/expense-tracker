@@ -2,6 +2,21 @@
 
 A simple website that shows where your money goes. Log in, add each expense, edit or delete wrong entries, and see the total plus a breakdown by category.
 
+## Test account (for the instructor)
+
+Log in right away with:
+
+| | |
+|---|---|
+| Username | `doctor` |
+| Password | `Doctor@405` |
+
+The account has 16 sample expenses from the last two and a half months and monthly budgets for Food, Transport and Entertainment, so the Expenses, Budgets and Reports pages are already filled in. Anyone can also make their own account with Sign up.
+
+- **Live site:** log in on https://moad7969.github.io/expense-tracker/ (the account is created in your browser the first time you log in, because the live demo has no server)
+- **Full version with PHP:** the account is created automatically when the database is made, so it works as soon as you run the project (see "How to run it" below)
+- **Testing receipts:** upload `sample-receipts/sample-receipt.png` in the full add/edit form
+
 ## Features
 
 - **About Us landing page:** the first page (`/login`) explains the project, has Log in / Sign up buttons in the top bar, and shows live counters: **Accounts created** and **Active now**

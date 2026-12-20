@@ -4,7 +4,7 @@
 // Demo mode (VITE_DEMO=true): the same functions work against localStorage, so the
 // site can run on GitHub Pages, which cannot run PHP.
 
-import { checkReceipt, sortExpenses, today } from './utils.js';
+import { checkReceipt, sortExpenses, toDateString, today } from './utils.js';
 
 const DEMO = import.meta.env.VITE_DEMO === 'true';
 
@@ -117,6 +117,35 @@ function enforceBudget(user, expense, old = null) {
   );
 }
 
+// Account for the course instructor so the hosted demo can be tried right away (see README).
+// Browser storage is per visitor, so it is created on first use. Same sample data as backend/db.php.
+const DOCTOR = { username: 'doctor', password: 'Doctor@405' };
+
+async function ensureDoctorAccount() {
+  const users = read('demo_users', '[]');
+  if (users.some((u) => u.username === DOCTOR.username)) return;
+
+  const id = 424242;
+  write('demo_users', [...users, { id, username: DOCTOR.username, passwordHash: await hash(DOCTOR.password) }]);
+
+  // [days ago, category, title, amount]
+  const samples = [
+    [0, 'Food', 'Lunch', 32.5], [1, 'Transport', 'Uber ride', 25], [2, 'Entertainment', 'Cinema', 60],
+    [3, 'Food', 'Groceries', 140], [5, 'Bills', 'Phone bill', 200], [6, 'Shopping', 'T-shirt', 90],
+    [8, 'Food', 'Dinner with friends', 85], [12, 'Transport', 'Fuel', 120], [18, 'Entertainment', 'Games', 75],
+    [25, 'Food', 'Groceries', 160], [33, 'Bills', 'Internet', 180], [38, 'Shopping', 'Shoes', 310],
+    [45, 'Transport', 'Taxi', 45], [52, 'Food', 'Restaurant', 110], [60, 'Entertainment', 'Concert ticket', 150],
+    [70, 'Other', 'Gift', 100],
+  ];
+  const expenses = samples.map(([daysAgo, category, title, amount], i) => {
+    const date = new Date();
+    date.setDate(date.getDate() - daysAgo);
+    return { id: id * 100 + i, user_id: id, title, amount, category, spent_on: toDateString(date), receipt_name: null };
+  });
+  write('demo_expenses', [...read('demo_expenses', '[]'), ...expenses]);
+  write('demo_budgets', { ...read('demo_budgets', '{}'), [id]: { Food: 600, Transport: 300, Entertainment: 250 } });
+}
+
 function currentUser() {
   return read('demo_session', 'null');
 }
@@ -139,6 +168,7 @@ function setDemoReceiptName(user, id, name) {
 const demoApi = {
   me: async () => currentUser(),
   register: async (username, password) => {
+    await ensureDoctorAccount();
     if (username.trim().length < 3) throw new Error('Username must be at least 3 characters.');
     if (password.length < 6) throw new Error('Password must be at least 6 characters.');
     const users = read('demo_users', '[]');
@@ -149,6 +179,7 @@ const demoApi = {
     return user;
   },
   login: async (username, password) => {
+    await ensureDoctorAccount();
     const users = read('demo_users', '[]');
     const found = users.find((u) => u.username === username);
     if (!found || found.passwordHash !== (await hash(password))) {

@@ -7,6 +7,10 @@ header('Content-Type: application/json');
 
 const CATEGORIES = ['Food', 'Transport', 'Entertainment', 'Shopping', 'Bills', 'Other'];
 
+// Account for the course instructor so the project can be tried right away (see README).
+const DOCTOR_USERNAME = 'doctor';
+const DOCTOR_PASSWORD = 'Doctor@405';
+
 // Receipts are saved outside the backend folder, so they can only be opened through receipt.php.
 const UPLOAD_DIR = __DIR__ . '/../uploads';
 
@@ -51,8 +55,42 @@ function db(): PDO
         if (!in_array('receipt_name', $columns)) {
             $pdo->exec('ALTER TABLE expenses ADD COLUMN receipt_name TEXT');  // original name shown to the user
         }
+        seed_doctor_account($pdo);
     }
     return $pdo;
+}
+
+// Creates the instructor's account with some sample expenses and budgets, once.
+function seed_doctor_account(PDO $pdo): void
+{
+    $stmt = $pdo->prepare('SELECT id FROM users WHERE username = :u');
+    $stmt->execute([':u' => DOCTOR_USERNAME]);
+    if ($stmt->fetch()) {
+        return;
+    }
+    $stmt = $pdo->prepare('INSERT INTO users (username, password_hash) VALUES (:u, :p)');
+    $stmt->execute([':u' => DOCTOR_USERNAME, ':p' => password_hash(DOCTOR_PASSWORD, PASSWORD_DEFAULT)]);
+    $userId = (int) $pdo->lastInsertId();
+
+    // [days ago, category, title, amount]
+    $samples = [
+        [0, 'Food', 'Lunch', 32.50], [1, 'Transport', 'Uber ride', 25], [2, 'Entertainment', 'Cinema', 60],
+        [3, 'Food', 'Groceries', 140], [5, 'Bills', 'Phone bill', 200], [6, 'Shopping', 'T-shirt', 90],
+        [8, 'Food', 'Dinner with friends', 85], [12, 'Transport', 'Fuel', 120], [18, 'Entertainment', 'Games', 75],
+        [25, 'Food', 'Groceries', 160], [33, 'Bills', 'Internet', 180], [38, 'Shopping', 'Shoes', 310],
+        [45, 'Transport', 'Taxi', 45], [52, 'Food', 'Restaurant', 110], [60, 'Entertainment', 'Concert ticket', 150],
+        [70, 'Other', 'Gift', 100],
+    ];
+    $stmt = $pdo->prepare('INSERT INTO expenses (user_id, title, amount, category, spent_on)
+                           VALUES (:uid, :t, :a, :c, :d)');
+    foreach ($samples as [$daysAgo, $category, $title, $amount]) {
+        $stmt->execute([':uid' => $userId, ':t' => $title, ':a' => $amount, ':c' => $category,
+                        ':d' => date('Y-m-d', strtotime("-$daysAgo days"))]);
+    }
+    $stmt = $pdo->prepare('INSERT INTO budgets (user_id, category, monthly_limit) VALUES (:uid, :c, :l)');
+    foreach (['Food' => 600, 'Transport' => 300, 'Entertainment' => 250] as $category => $limit) {
+        $stmt->execute([':uid' => $userId, ':c' => $category, ':l' => $limit]);
+    }
 }
 
 // One expense as the client sees it (the stored file name is never exposed).

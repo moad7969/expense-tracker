@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Routes, Route, Navigate } from 'react-router';
+import { NavLink, Routes, Route, Navigate, useLocation } from 'react-router';
 import { api } from '../api.js';
 import { sortExpenses } from '../utils.js';
 import Dashboard from './Dashboard.jsx';
@@ -12,6 +12,12 @@ export default function Shell({ user, onLogout }) {
   const [expenses, setExpenses] = useState([]);
   const [budgets, setBudgets] = useState({});
   const [error, setError] = useState('');
+  const { pathname } = useLocation();
+
+  // An error message belongs to the page where it happened, so clear it when changing pages.
+  useEffect(() => {
+    setError('');
+  }, [pathname]);
 
   useEffect(() => {
     api.list().then(setExpenses).catch((err) => setError(err.message));

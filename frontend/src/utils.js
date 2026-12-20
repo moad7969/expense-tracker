@@ -19,7 +19,7 @@ export function formatMoney(value) {
 }
 
 // Local date as YYYY-MM-DD (toISOString would give the UTC date, which can be yesterday).
-function toDateString(date) {
+export function toDateString(date) {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${date.getFullYear()}-${month}-${day}`;
